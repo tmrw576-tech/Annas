@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3D7A68" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>خطتي — مهام أنس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F7F5;
+      --surface: #FFFFFF;
+      --surface-soft: #EDF2EF;
+      --primary: #3D7A68;
+      --primary-light: #E6F1ED;
+      --primary-dark: #2C5B4D;
+      --accent: #D49A45;
+      --accent-light: #FBF4E8;
+      --text: #1F2A26;
+      --text-muted: #66756F;
+      --border: #E2E8E4;
+      --danger: #C95C54;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(31, 42, 38, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: #E9EEEB;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 96px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Header */
+    .topbar {
+      padding: 18px 18px 12px;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(226, 232, 228, 0.6);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .greeting h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .greeting p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    /* Content */
+    .screen {
+      display: none;
+      padding: 14px 16px;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Streak & Progress Card */
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary) 0%, #2F6354 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(61, 122, 104, 0.22);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .progress-label {
+      font-size: 0.85rem;
+      opacity: 0.92;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #F6D08A;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Date Bar (Allows previewing any date in the plan) */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 10px;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .date-bar button {
+      min-width: 40px;
+      height: 40px;
+      border: none;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .date-bar .date-center {
+      text-align: center;
+      flex: 1;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .date-bar .today-pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-radius: 999px;
+      height: auto;
+      min-width: auto;
+    }
+
+    /* Gentle Notice / Missed Tasks */
+    .gentle-banner {
+      background: var(--accent-light);
+      border: 1px solid #F0DFC2;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .gentle-banner-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .task-card.done {
+      opacity: 0.65;
+      background: #FAFBF9;
+    }
+
+    .task-check {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 9px;
+      border: 2px solid var(--primary);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-top: 2px;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .task-card.done .task-check {
+      background: var(--primary);
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+      word-wrap: break-word;
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      background: var(--surface-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .task-note {
+      margin: 6px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      min-height: 36px;
+      padding: 4px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      background: #FDF3F2;
+      border-color: #F4D8D5;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Plan Screen */
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .phase-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .phase-dates {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-active { background: var(--primary-light); color: var(--primary-dark); }
+    .status-upcoming { background: var(--accent-light); color: #94631B; }
+    .status-done { background: #E9ECEA; color: #525E58; }
+
+    .phase-tasks {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .phase-task-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-radius: 12px;
+      font-size: 0.88rem;
+    }
+
+    /* Stats Screen */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .stat-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .section-card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    /* AI Chat Screen */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 16px;
+      max-width: 90%;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+
+    .msg.user {
+      align-self: flex-start;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .ai-review-card {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .ai-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(448px, calc(100% - 32px));
+      pointer-events: none;
+      display: flex;
+      justify-content: flex-end;
+      z-index: 30;
+    }
+
+    .fab button {
+      pointer-events: auto;
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.9rem;
+      box-shadow: 0 10px 24px rgba(61, 122, 104, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 70px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 35;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 28, 25, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 28px;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* In-app Toast / Reminder Popup */
+    .toast-reminder {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(450px, calc(100% - 24px));
+      background: #1F2A26;
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      z-index: 60;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+      display: none;
+    }
+
+    .toast-reminder.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="greeting">
+          <h1>أهلاً يا أنس 👋</h1>
+          <p id="header-subtitle">خطوة هادية كل يوم تصنع فرقاً</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="icon-btn" id="notif-toggle-btn" title="تفعيل التذكيرات">🔔</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. TODAY SCREEN -->
+    <section id="screen-today" class="screen active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="streak-badge">🔥 <span id="streak-count">0</span> يوم متتالي</div>
+          <div class="progress-label" id="today-progress-text">0 من 0</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="today-progress-bar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="date-bar">
+        <button id="prev-day-btn" aria-label="اليوم السابق">◀</button>
+        <div class="date-center" id="selected-date-label">اليوم</div>
+        <button id="go-today-btn" class="today-pill" style="display:none;">اليوم</button>
+        <button id="next-day-btn" aria-label="اليوم التالي">▶</button>
+      </div>
+
+      <div id="missed-day-banner" class="gentle-banner" style="display:none;">
+        <div>🌱 <strong>أمس عدّى من غير مهام منجزة:</strong> ابدأ النهارده بحجم صغير، مهمة واحدة قصيرة تكفي.</div>
+      </div>
+
+      <div id="carryover-banner" class="gentle-banner" style="display:none;">
+        <div id="carryover-text"></div>
+        <div class="gentle-banner-actions">
+          <button class="mini-btn" id="move-missed-today-btn">انقلها للنهارده</button>
+          <button class="mini-btn" id="move-missed-tomorrow-btn">انقلها لبكرة</button>
+        </div>
+      </div>
+
+      <div id="today-task-list" class="task-list"></div>
+    </section>
+
+    <!-- 2. PLAN SCREEN -->
+    <section id="screen-plan" class="screen">
+      <div id="plan-container"></div>
+    </section>
+
+    <!-- 3. STATS SCREEN -->
+    <section id="screen-stats" class="screen">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-week-pct">0%</div>
+          <div class="stat-label">إنجاز هذا الأسبوع</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-best-streak">0</div>
+          <div class="stat-label">أطول سلسلة أيام</div>
+        </div>
+        <div class="stat-card full">
+          <div class="stat-val" id="stat-study-hours">0 ساعة</div>
+          <div class="stat-label">إجمالي ساعات المذاكرة والتطوير المنجزة</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3>التذكيرات والنسخ الاحتياطي</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0;">
+          بياناتك محفوظة محلياً على جهازك. تقدر تاخد نسخة احتياطية أو تستعيدها في أي وقت.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-soft" id="export-backup-btn">💾 تحميل نسخة احتياطية (JSON)</button>
+          <label class="btn btn-soft" style="cursor:pointer;">
+            📂 استعادة نسخة احتياطية
+            <input type="file" id="import-backup-input" accept=".json" style="display:none;" />
+          </label>
+          <button class="btn btn-soft" id="test-night-reminder-btn">🌙 معاينة تذكير مهام بكرة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AI ASSISTANT SCREEN -->
+    <section id="screen-ai" class="screen">
+      <div class="section-card" style="padding:12px 14px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="font-size:0.95rem;">المساعد الذكي للخطة</strong>
+          <div style="font-size:0.78rem; color:var(--text-muted);" id="ai-mode-badge">جاهز — منفصل عن أي محادثات سابقة</div>
+        </div>
+        <button class="icon-btn" id="open-ai-settings-btn" title="إعدادات الذكاء الاصطناعي">⚙️</button>
+      </div>
+
+      <div id="ai-chat-box" class="chat-box">
+        <div class="msg ai">أهلاً يا أنس! الصق هنا أي جدول امتحانات أو خطة مكتوبة بكلام عادي، أو اكتبلي مثلاً: «ضيف مراجعة لمادة التفكير النقدي يوم 10 يناير الساعة 4 عصراً»، وهرتبها لك لمراجعتها قبل الإضافة.</div>
+      </div>
+
+      <div id="ai-review-area"></div>
+
+      <div class="ai-input-wrap">
+        <textarea id="ai-prompt-input" rows="3" placeholder="اكتب طلبك أو الصق نص جدول غير منظم هنا..."></textarea>
+        <button class="btn btn-primary" id="ai-send-btn">تحليل وتنظيم المهام ✨</button>
+      </div>
+    </section>
+
+    <!-- Floating Quick Add Button -->
+    <div class="fab">
+      <button id="open-add-modal-btn" aria-label="إضافة مهمة سريعة">+</button>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-screen="today">
+        <span class="nav-icon">☀️</span>
+        <span>اليوم</span>
+      </button>
+      <button class="nav-item" data-screen="plan">
+        <span class="nav-icon">🗺️</span>
+        <span>الخطة</span>
+      </button>
+      <button class="nav-item" data-screen="stats">
+        <span class="nav-icon">📊</span>
+        <span>الإحصائيات</span>
+      </button>
+      <button class="nav-item" data-screen="ai">
+        <span class="nav-icon">✨</span>
+        <span>المساعد</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Quick Add Modal (2 core steps + optional details) -->
+  <div class="modal-backdrop" id="add-modal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0; font-size:1.15rem;">إضافة مهمة سريعة</h2>
+        <button class="icon-btn" id="close-add-modal-btn">✕</button>
+      </div>
+      <form id="quick-add-form">
+        <div class="form-group">
+          <label>1. عنوان المهمة *</label>
+          <input type="text" id="task-title-input" placeholder="مثلاً: مذاكرة فصل الفروق الفردية" required />
+        </div>
+        <div class="form-group">
+          <label>2. الوقت *</label>
+          <input type="time" id="task-time-input" value="20:00" required />
+        </div>
+
+        <button type="button" class="mini-btn" id="toggle-optional-btn" style="margin-bottom:12px;">
+          + خيارات إضافية (تاريخ، مدة، تكرار، مرحلة، ملاحظة)
+        </button>
+
+        <div id="optional-fields" style="display:none;">
+          <div class="row-2">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="task-date-input" />
+            </div>
+            <div class="form-group">
+              <label>المدة (بالدقائق)</label>
+              <input type="number" id="task-duration-input" value="45" min="5" max="480" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>التكرار</label>
+              <select id="task-recurrence-input">
+                <option value="none">مرة واحدة</option>
+                <option value="daily">يومياً</option>
+                <option value="weekly">أسبوعياً</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>المرحلة</label>
+              <select id="task-phase-input"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ملاحظة</label>
+            <input type="text" id="task-note-input" placeholder="تفاصيل اختيارية..." />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">حفظ المهمة ✓</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div class="modal-backdrop" id="ai-settings-modal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0; font-size:1.1rem;">إعدادات نموذج الذكاء الاصطناعي</h2>
+        <button class="icon-btn" id="close-ai-settings-btn">✕</button>
+      </div>
+      <div class="form-group">
+        <label>مفتاح Gemini API (يُحفظ على جهازك فقط)</label>
+        <input type="password" id="gemini-key-input" placeholder="AIza..." />
+      </div>
+      <div class="form-group">
+        <label>اسم النموذج</label>
+        <input type="text" id="gemini-model-input" value="gemini-2.5-flash" />
+      </div>
+      <p style="font-size:0.8rem; color:var(--text-muted);">
+        في حال عدم وضع مفتاح API، سيعمل المساعد بمحلل عربي محلي ذكي لقراءة التواريخ والأوقات والجداول البسيطة.
+      </p>
+      <button class="btn btn-primary" id="save-ai-settings-btn" style="width:100%;">حفظ الإعدادات</button>
+    </div>
+  </div>
+
+  <!-- Reminder Toast with 10-min Snooze -->
+  <div class="toast-reminder" id="toast-reminder">
+    <div style="font-weight:800; margin-bottom:4px;" id="toast-title">تذكير بمهمة</div>
+    <div style="font-size:0.88rem; opacity:0.9; margin-bottom:10px;" id="toast-body"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="mini-btn" id="toast-snooze-btn" style="background:#3D7A68; color:#fff; border:none;">تأجيل 10 دقايق</button>
+      <button class="mini-btn" id="toast-close-btn">تم</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. UTILITIES & DATE HELPERS (Local Timezone Safe)
+    // =========================================================
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(dateKey, days) {
+      const dt = parseDateKey(dateKey);
+      dt.setDate(dt.getDate() + days);
+      return formatDateKey(dt);
+    }
+
+    function formatArabicDate(dateKey) {
+      const dt = parseDateKey(dateKey);
+      return dt.toLocaleDateString('ar-EG', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function formatArabicTime(hhmm) {
+      if (!hhmm) return '';
+      const [hStr, mStr] = hhmm.split(':');
+      let h = Number(hStr);
+      const period = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${period}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function uid() {
+      return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    // =========================================================
+    // 2. INITIAL SEED DATA (Anas's Full Study & Career Plan)
+    // =========================================================
+    const STORAGE_KEY = 'anas_task_manager_v1';
+
+    function createInitialState() {
+      const phases = [
+        {
+          id: 'p1',
+          name: 'المرحلة الأولى: الاستعداد وبداية الفروق الفردية',
+          startDate: '2026-12-22',
+          endDate: '2026-12-30'
+        },
+        {
+          id: 'p2',
+          name: 'المرحلة الثانية: فترة الامتحانات',
+          startDate: '2026-12-31',
+          endDate: '2027-01-20'
+        },
+        {
+          id: 'p3',
+          name: 'المرحلة الثالثة: التطوير المهني والمهارات',
+          startDate: '2027-01-21',
+          endDate: '2027-04-30'
+        }
+      ];
+
+      const tasks = [
+        // Phase 1
+        {
+          id: 'seed_p1_daily',
+          title: 'مذاكرة مادة الفروق الفردية',
+          date: '2026-12-22',
+          recurrence: 'daily',
+          recurrenceEnd: '2026-12-30',
+          time: '20:00',
+          duration: 45,
+          phaseId: 'p1',
+          note: 'كل ليلة بعد العشا - جلسة 45 دقيقة',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        },
+        {
+          id: 'seed_p1_22',
+          title: 'الاطلاع على فهرس كتابي الفروق الفردية والبحث الإجرائي',
+          date: '2026-12-22',
+          recurrence: 'none',
+          time: '17:30',
+          duration: 30,
+          phaseId: 'p1',
+          note: '',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        },
+        {
+          id: 'seed_p1_25',
+          title: 'بروفة التدريس المصغر أمام المراية أو بالتسجيل بالموبايل',
+          date: '2026-12-25',
+          recurrence: 'none',
+          time: '17:00',
+          duration: 45,
+          phaseId: 'p1',
+          note: 'يمكن تنفيذها يوم 25 أو 26 ديسمبر',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        },
+        {
+          id: 'seed_p1_30',
+          title: 'مراجعة خفيفة ونوم مبكر',
+          date: '2026-12-30',
+          recurrence: 'none',
+          time: '19:30',
+          duration: 30,
+          phaseId: 'p1',
+          note: 'استعداداً لامتحان الفروق الفردية غداً',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        }
+      ];
+
+      // Helper to add exam + day-before reminder + morning review
+      function addExamSet(idPrefix, subject, examDate, examTime, duration, note, includeMorningReview = true) {
+        const dayBefore = addDays(examDate, -1);
+        tasks.push({
+          id: `${idPrefix}_rem`,
+          title: `تذكير: غداً امتحان ${subject}`,
+          date: dayBefore,
+          recurrence: 'none',
+          time: '21:00',
+          duration: 15,
+          phaseId: 'p2',
+          note: 'تجهيز الأدوات والمراجعة النهائية بهدوء',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        });
+        if (includeMorningReview) {
+          tasks.push({
+            id: `${idPrefix}_rev`,
+            title: `مراجعة صباحية: ${subject}`,
+            date: examDate,
+            recurrence: 'none',
+            time: examTime === '09:00' ? '07:30' : '09:00',
+            duration: 60,
+            phaseId: 'p2',
+            note: 'مراجعة مركزة لمدة ساعة يوم الامتحان',
+            completed: false,
+            completedDates: [],
+            skippedDates: []
+          });
+        }
+        tasks.push({
+          id: `${idPrefix}_exam`,
+          title: `امتحان: ${subject}`,
+          date: examDate,
+          recurrence: 'none',
+          time: examTime,
+          duration: duration,
+          phaseId: 'p2',
+          note: note,
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        });
+      }
+
+      // Phase 2 Exams
+      addExamSet('ex1', 'الفروق الفردية', '2026-12-31', '15:00', 120, 'من 3 إلى 5 عصراً');
+      addExamSet('ex2', 'التدريس المصغر (شفهي)', '2027-01-02', '09:00', 60, 'الساعة 9 صباحاً');
+
+      const compulsoryExams = [
+        ['ex3', 'البحث الإجرائي', '2027-01-04'],
+        ['ex4', 'سيكولوجية نمو العاديين', '2027-01-09'],
+        ['ex5', 'التفكير النقدي', '2027-01-11'],
+        ['ex6', 'اتجاهات معاصرة في التعليم الثانوي', '2027-01-13'],
+        ['ex7', 'تطبيقات تكنولوجية', '2027-01-16'],
+        ['ex8', 'تطبيقات الفكر التربوي', '2027-01-18'],
+        ['ex9', 'استراتيجيات التدريس', '2027-01-20']
+      ];
+      compulsoryExams.forEach(([prefix, name, date]) => {
+        addExamSet(prefix, name, date, '15:00', 120, 'مقرر إجباري — من 3 إلى 5 عصراً');
+      });
+
+      // Phase 3 Professional Development (After Jan 21, 2027)
+      tasks.push(
+        {
+          id: 'seed_p3_canva',
+          title: 'تعلم كانفا (Canva)',
+          date: '2027-01-21',
+          recurrence: 'daily',
+          time: '18:00',
+          duration: 60,
+          phaseId: 'p3',
+          note: 'ساعة يومياً للتطبيق العملي',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        },
+        {
+          id: 'seed_p3_handwriting',
+          title: 'تحسين الخط',
+          date: '2027-01-21',
+          recurrence: 'daily',
+          time: '19:15',
+          duration: 10,
+          phaseId: 'p3',
+          note: '10 دقائق يومياً',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        },
+        {
+          id: 'seed_p3_reading',
+          title: 'قراءة 10 صفحات عربي',
+          date: '2027-01-21',
+          recurrence: 'daily',
+          time: '21:00',
+          duration: 25,
+          phaseId: 'p3',
+          note: 'ورد قراءة يومي',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        },
+        {
+          id: 'seed_p3_sample',
+          title: 'عمل عينة شغل واحدة',
+          date: '2027-01-25',
+          recurrence: 'none',
+          time: '16:00',
+          duration: 90,
+          phaseId: 'p3',
+          note: 'نموذج عملي لبورتفوليو العمل',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        },
+        {
+          id: 'seed_p3_linkedin',
+          title: 'بناء وتجهيز بروفايل لينكدإن',
+          date: '2027-01-28',
+          recurrence: 'none',
+          time: '16:00',
+          duration: 60,
+          phaseId: 'p3',
+          note: 'الصورة، النبذة، والخبرات',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        }
+      );
+
+      return {
+        phases,
+        tasks,
+        settings: {
+          notificationsEnabled: false,
+          geminiApiKey: '',
+          geminiModel: 'gemini-2.5-flash',
+          lastMissedCheckDate: ''
+        },
+        firedReminders: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.phases)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const init = createInitialState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+
+    let state = loadState();
+    let selectedDate = formatDateKey(new Date());
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // =========================================================
+    // 3. TASK LOGIC (Recurrence, Completion, Carryover, Streak)
+    // =========================================================
+    function taskOccursOn(task, dateKey) {
+      if ((task.skippedDates || []).includes(dateKey)) return false;
+      if (dateKey < task.date) return false;
+      if (task.recurrenceEnd && dateKey > task.recurrenceEnd) return false;
+
+      if (task.recurrence === 'none') {
+        return task.date === dateKey;
+      }
+      if (task.recurrence === 'daily') {
+        return true;
+      }
+      if (task.recurrence === 'weekly') {
+        return parseDateKey(task.date).getDay() === parseDateKey(dateKey).getDay();
+      }
+      return false;
+    }
+
+    function isTaskDoneOn(task, dateKey) {
+      if (task.recurrence === 'none') return Boolean(task.completed);
+      return (task.completedDates || []).includes(dateKey);
+    }
+
+    function toggleTaskDone(taskId, dateKey) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (task.recurrence === 'none') {
+        task.completed = !task.completed;
+      } else {
+        task.completedDates = task.completedDates || [];
+        const idx = task.completedDates.indexOf(dateKey);
+        if (idx >= 0) task.completedDates.splice(idx, 1);
+        else task.completedDates.push(dateKey);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function moveTaskToDate(taskId, fromDateKey, targetDateKey) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      if (task.recurrence === 'none') {
+        task.date = targetDateKey;
+      } else {
+        task.skippedDates = task.skippedDates || [];
+        if (!task.skippedDates.includes(fromDateKey)) {
+          task.skippedDates.push(fromDateKey);
+        }
+        state.tasks.push({
+          id: uid(),
+          title: task.title,
+          date: targetDateKey,
+          recurrence: 'none',
+          time: task.time,
+          duration: task.duration,
+          phaseId: task.phaseId,
+          note: task.note ? `${task.note} (منقولة)` : 'مهمة منقولة بلطف',
+          completed: false,
+          completedDates: [],
+          skippedDates: []
+        });
+      }
+      saveState();
+      renderAll();
+    }
+
+    function deleteTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState();
+      renderAll();
+    }
+
+    function getTasksForDate(dateKey) {
+      return state.tasks
+        .filter(t => taskOccursOn(t, dateKey))
+        .sort((a, b) => (a.time || '23:59').localeCompare(b.time || '23:59'));
+    }
+
+    function hasAnyDoneOnDate(dateKey) {
+      return state.tasks.some(t => {
+        if (t.recurrence === 'none') return t.date === dateKey && t.completed;
+        return (t.completedDates || []).includes(dateKey);
+      });
+    }
+
+    function computeCurrentStreak() {
+      const today = formatDateKey(new Date());
+      let streak = 0;
+      let cursor = hasAnyDoneOnDate(today) ? today : addDays(today, -1);
+      for (let i = 0; i < 365; i++) {
+        if (hasAnyDoneOnDate(cursor)) {
+          streak++;
+          cursor = addDays(cursor, -1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function computeBestStreak() {
+      const activeDays = new Set();
+      state.tasks.forEach(t => {
+        if (t.recurrence === 'none' && t.completed) activeDays.add(t.date);
+        (t.completedDates || []).forEach(d => activeDays.add(d));
+      });
+      if (activeDays.size === 0) return 0;
+      const sorted = Array.from(activeDays).sort();
+      let best = 1, cur = 1;
+      for (let i = 1; i < sorted.length; i++) {
+        if (addDays(sorted[i - 1], 1) === sorted[i]) {
+          cur++;
+          if (cur > best) best = cur;
+        } else {
+          cur = 1;
+        }
+      }
+      return best;
+    }
+
+    function getUncompletedPastTasks(todayKey) {
+      // Check past 7 days for non-recurring uncompleted tasks
+      const minKey = addDays(todayKey, -7);
+      return state.tasks.filter(t =>
+        t.recurrence === 'none' &&
+        !t.completed &&
+        t.date >= minKey &&
+        t.date < todayKey
+      );
+    }
+
+    // =========================================================
+    // 4. RENDERING SCREENS
+    // =========================================================
+    function renderTodayScreen() {
+      const realToday = formatDateKey(new Date());
+      const tasks = getTasksForDate(selectedDate);
+      const doneCount = tasks.filter(t => isTaskDoneOn(t, selectedDate)).length;
+      const totalCount = tasks.length;
+      const pct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
+
+      document.getElementById('streak-count').textContent = computeCurrentStreak();
+      document.getElementById('today-progress-text').textContent = `${doneCount} من ${totalCount}`;
+      document.getElementById('today-progress-bar').style.width = `${pct}%`;
+
+      const dateLabel = selectedDate === realToday
+        ? `اليوم — ${formatArabicDate(selectedDate)}`
+        : formatArabicDate(selectedDate);
+      document.getElementById('selected-date-label').textContent = dateLabel;
+      document.getElementById('go-today-btn').style.display = selectedDate === realToday ? 'none' : 'inline-block';
+
+      // Gentle missed-day check (only on real today)
+      const yesterday = addDays(realToday, -1);
+      const yesterdayTasks = getTasksForDate(yesterday);
+      const missedWholeDay = selectedDate === realToday && yesterdayTasks.length > 0 && !hasAnyDoneOnDate(yesterday);
+      document.getElementById('missed-day-banner').style.display = missedWholeDay ? 'block' : 'none';
+
+      // Uncompleted past tasks carryover banner
+      const missedTasks = selectedDate === realToday ? getUncompletedPastTasks(realToday) : [];
+      const carryoverBanner = document.getElementById('carryover-banner');
+      if (missedTasks.length > 0) {
+        carryoverBanner.style.display = 'block';
+        document.getElementById('carryover-text').textContent =
+          `عندك ${missedTasks.length} مهمة من أيام فاتت لسه ما خلصتش — تحب تنقلها بدون أي ضغط؟`;
+      } else {
+        carryoverBanner.style.display = 'none';
+      }
+
+      const listEl = document.getElementById('today-task-list');
+      if (tasks.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:2rem; margin-bottom:6px;">🌿</div>
+            <strong>مفيش مهام مجدولة في اليوم ده</strong>
+            <div style="font-size:0.85rem; margin-top:4px;">اضغط على + لإضافة مهمة جديدة، أو استعرض مراحل خطتك من تبويب «الخطة».</div>
+          </div>`;
+        return;
+      }
+
+      const tomorrowKey = addDays(selectedDate, 1);
+      listEl.innerHTML = tasks.map(t => {
+        const done = isTaskDoneOn(t, selectedDate);
+        const recBadge = t.recurrence === 'daily' ? '<span class="chip">🔁 يومي</span>'
+          : t.recurrence === 'weekly' ? '<span class="chip">🔁 أسبوعي</span>' : '';
+        return `
+          <article class="task-card ${done ? 'done' : ''}">
+            <button class="task-check" onclick="toggleTaskDone('${t.id}', '${selectedDate}')" aria-label="إتمام المهمة">
+              ${done ? '✓' : ''}
+            </button>
+            <div class="task-body">
+              <h3 class="task-title">${escapeHtml(t.title)}</h3>
+              <div class="task-meta">
+                <span class="chip">🕒 ${formatArabicTime(t.time)}</span>
+                <span class="chip">⏱️ ${t.duration || 30} د</span>
+                ${recBadge}
+              </div>
+              ${t.note ? `<p class="task-note">${escapeHtml(t.note)}</p>` : ''}
+              <div class="task-actions">
+                ${!done ? `<button class="mini-btn" onclick="moveTaskToDate('${t.id}', '${selectedDate}', '${tomorrowKey}')">انقل لبكرة ➔</button>` : ''}
+                <button class="mini-btn danger" onclick="deleteTask('${t.id}')">حذف</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function getPhaseStatus(phase, todayKey) {
+      if (todayKey < phase.startDate) return { label: 'جاية', cls: 'status-upcoming' };
+      if (todayKey > phase.endDate) return { label: 'خلصت', cls: 'status-done' };
+      return { label: 'شغالة', cls: 'status-active' };
+    }
+
+    function renderPlanScreen() {
+      const todayKey = formatDateKey(new Date());
+      const container = document.getElementById('plan-container');
+
+      const allPhases = [
+        ...state.phases,
+        { id: 'other', name: 'مهام عامة بدون مرحلة', startDate: '', endDate: '' }
+      ];
+
+      container.innerHTML = allPhases.map(phase => {
+        const phaseTasks = state.tasks
+          .filter(t => (t.phaseId || 'other') === phase.id)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        if (phase.id === 'other' && phaseTasks.length === 0) return '';
+
+        const status = phase.startDate
+          ? getPhaseStatus(phase, todayKey)
+          : { label: 'مرنة', cls: 'status-active' };
+
+        const datesLine = phase.startDate
+          ? `من ${formatArabicDate(phase.startDate)} إلى ${formatArabicDate(phase.endDate)}`
+          : 'مهام مضافة خارج المراحل';
+
+        return `
+          <div class="phase-card">
+            <div class="phase-header">
+              <div>
+                <h3 class="phase-title">${escapeHtml(phase.name)}</h3>
+                <div class="phase-dates">${datesLine}</div>
+              </div>
+              <span class="status-badge ${status.cls}">${status.label}</span>
+            </div>
+            <div class="phase-tasks">
+              ${phaseTasks.length === 0
+                ? '<div style="color:var(--text-muted); font-size:0.85rem;">لا توجد مهام في هذه المرحلة بعد.</div>'
+                : phaseTasks.map(t => `
+                  <div class="phase-task-row" onclick="jumpToDate('${t.date}')" style="cursor:pointer;">
+                    <div>
+                      <strong>${escapeHtml(t.title)}</strong>
+                      <div style="font-size:0.78rem; color:var(--text-muted);">
+                        ${t.date} • ${formatArabicTime(t.time)} • ${t.duration || 30} د
+                        ${t.recurrence === 'daily' ? ' • 🔁 يومي' : t.recurrence === 'weekly' ? ' • 🔁 أسبوعي' : ''}
+                      </div>
+                    </div>
+                    <span>${t.completed ? '✅' : '◀'}</span>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToDate(dateKey) {
+      selectedDate = dateKey;
+      switchScreen('today');
+    }
+
+    function renderStatsScreen() {
+      const todayKey = formatDateKey(new Date());
+      let weekTotal = 0, weekDone = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(todayKey, -i);
+        const dayTasks = getTasksForDate(d);
+        weekTotal += dayTasks.length;
+        weekDone += dayTasks.filter(t => isTaskDoneOn(t, d)).length;
+      }
+      const weekPct = weekTotal === 0 ? 0 : Math.round((weekDone / weekTotal) * 100);
+
+      let totalMinutes = 0;
+      state.tasks.forEach(t => {
+        const dur = Number(t.duration || 30);
+        if (t.recurrence === 'none' && t.completed) totalMinutes += dur;
+        else if (t.recurrence !== 'none') totalMinutes += dur * (t.completedDates || []).length;
+      });
+      const hours = (totalMinutes / 60).toFixed(1).replace(/\.0$/, '');
+
+      document.getElementById('stat-week-pct').textContent = `${weekPct}%`;
+      document.getElementById('stat-best-streak').textContent = computeBestStreak();
+      document.getElementById('stat-study-hours').textContent = `${hours} ساعة`;
+    }
+
+    function populatePhaseSelect() {
+      const sel = document.getElementById('task-phase-input');
+      sel.innerHTML = state.phases.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('') +
+        `<option value="other">بدون مرحلة</option>`;
+    }
+
+    function renderAll() {
+      renderTodayScreen();
+      renderPlanScreen();
+      renderStatsScreen();
+      populatePhaseSelect();
+      updateNotifIcon();
+    }
+
+    // =========================================================
+    // 5. NAVIGATION & QUICK ADD MODAL
+    // =========================================================
+    function switchScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${name}`).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.toggle('active', n.dataset.screen === name);
+      });
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchScreen(btn.dataset.screen));
+    });
+
+    document.getElementById('prev-day-btn').addEventListener('click', () => {
+      selectedDate = addDays(selectedDate, -1);
+      renderTodayScreen();
+    });
+
+    document.getElementById('next-day-btn').addEventListener('click', () => {
+      selectedDate = addDays(selectedDate, 1);
+      renderTodayScreen();
+    });
+
+    document.getElementById('go-today-btn').addEventListener('click', () => {
+      selectedDate = formatDateKey(new Date());
+      renderTodayScreen();
+    });
+
+    document.getElementById('move-missed-today-btn').addEventListener('click', () => {
+      const today = formatDateKey(new Date());
+      getUncompletedPastTasks(today).forEach(t => { t.date = today; });
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('move-missed-tomorrow-btn').addEventListener('click', () => {
+      const today = formatDateKey(new Date());
+      const tomorrow = addDays(today, 1);
+      getUncompletedPastTasks(today).forEach(t => { t.date = tomorrow; });
+      saveState();
+      renderAll();
+    });
+
+    // Quick Add Modal
+    const addModal = document.getElementById('add-modal');
+    document.getElementById('open-add-modal-btn').addEventListener('click', () => {
+      document.getElementById('task-date-input').value = selectedDate;
+      addModal.classList.add('open');
+      document.getElementById('task-title-input').focus();
+    });
+
+    document.getElementById('close-add-modal-btn').addEventListener('click', () => {
+      addModal.classList.remove('open');
+    });
+
+    document.getElementById('toggle-optional-btn').addEventListener('click', () => {
+      const box = document.getElementById('optional-fields');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.getElementById('quick-add-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('task-title-input').value.trim();
+      const time = document.getElementById('task-time-input').value || '20:00';
+      if (!title) return;
+
+      const newTask = {
+        id: uid(),
+        title,
+        time,
+        date: document.getElementById('task-date-input').value || selectedDate,
+        duration: Number(document.getElementById('task-duration-input').value || 30),
+        recurrence: document.getElementById('task-recurrence-input').value || 'none',
+        phaseId: document.getElementById('task-phase-input').value || 'other',
+        note: document.getElementById('task-note-input').value.trim(),
+        completed: false,
+        completedDates: [],
+        skippedDates: []
+      };
+
+      state.tasks.push(newTask);
+      saveState();
+      e.target.reset();
+      document.getElementById('optional-fields').style.display = 'none';
+      addModal.classList.remove('open');
+      selectedDate = newTask.date;
+      switchScreen('today');
+      renderAll();
+    });
+
+    // =========================================================
+    // 6. NOTIFICATIONS & GENTLE REMINDERS (with 10-min Snooze)
+    // =========================================================
+    let snoozedQueue = [];
+
+    function updateNotifIcon() {
+      const btn = document.getElementById('notif-toggle-btn');
+      btn.classList.toggle('active', Boolean(state.settings.notificationsEnabled));
+    }
+
+    function showReminder(title, body) {
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-body').textContent = body;
+      const toast = document.getElementById('toast-reminder');
+      toast.classList.add('show');
+
+      if (state.settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body });
+        } catch (e) {}
+      }
+    }
+
+    document.getElementById('toast-close-btn').addEventListener('click', () => {
+      document.getElementById('toast-reminder').classList.remove('show');
+    });
+
+    document.getElementById('toast-snooze-btn').addEventListener('click', () => {
+      const title = document.getElementById('toast-title').textContent;
+      const body = document.getElementById('toast-body').textContent;
+      document.getElementById('toast-reminder').classList.remove('show');
+      snoozedQueue.push({ fireAt: Date.now() + 10 * 60 * 1000, title, body });
+    });
+
+    document.getElementById('notif-toggle-btn').addEventListener('click', async () => {
+      if ('Notification' in window) {
+        const perm = await Notification.requestPermission();
+        state.settings.notificationsEnabled = perm === 'granted';
+        saveState();
+        updateNotifIcon();
+        if (perm === 'granted') {
+          showReminder('التذكيرات مفعلة يا أنس 🔔', 'هيوصلك إشعار في وقت كل مهمة وتذكير ليلي لمهام بكرة.');
+        } else {
+          alert('تم تفعيل التنبيهات داخل التطبيق. لتلقي إشعارات المتصفح اسمح بالإذن من إعدادات المتصفح.');
+        }
+      }
+    });
+
+    function showTomorrowNightSummary() {
+      const tomorrow = addDays(formatDateKey(new Date()), 1);
+      const tTasks = getTasksForDate(tomorrow);
+      const summary = tTasks.length === 0
+        ? 'بكرة فاضي يا أنس، ارتاح أو رتب أولوياتك بهدوء.'
+        : `عندك بكرة ${tTasks.length} مهام، أولها: ${tTasks[0].title} (${formatArabicTime(tTasks[0].time)})`;
+      showReminder('🌙 مهام بكرة يا أنس', summary);
+    }
+
+    document.getElementById('test-night-reminder-btn').addEventListener('click', showTomorrowNightSummary);
+
+    function checkRemindersLoop() {
+      const now = new Date();
+      const todayKey = formatDateKey(now);
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      // Check snoozed items
+      const dueSnooze = snoozedQueue.filter(s => Date.now() >= s.fireAt);
+      snoozedQueue = snoozedQueue.filter(s => Date.now() < s.fireAt);
+      dueSnooze.forEach(s => showReminder(`⏰ تذكير مؤجل: ${s.title}`, s.body));
+
+      // Check tasks at exact minute
+      const tasks = getTasksForDate(todayKey);
+      tasks.forEach(t => {
+        if (!isTaskDoneOn(t, todayKey) && t.time === hhmm) {
+          const key = `${t.id}_${todayKey}_${hhmm}`;
+          if (!state.firedReminders.includes(key)) {
+            state.firedReminders.push(key);
+            if (state.firedReminders.length > 100) state.firedReminders.shift();
+            saveState();
+            showReminder(`📌 حان وقت: ${t.title}`, `المدة المخططة: ${t.duration || 30} دقيقة`);
+          }
+        }
+      });
+
+      // Fixed 21:30 Night Reminder for tomorrow's tasks
+      if (hhmm === '21:30') {
+        const nightKey = `night_${todayKey}`;
+        if (!state.firedReminders.includes(nightKey)) {
+          state.firedReminders.push(nightKey);
+          saveState();
+          showTomorrowNightSummary();
+        }
+      }
+
+      // Gentle Missed-Day Notification next morning (09:00)
+      if (hhmm === '09:00' && state.settings.lastMissedCheckDate !== todayKey) {
+        state.settings.lastMissedCheckDate = todayKey;
+        saveState();
+        const yesterday = addDays(todayKey, -1);
+        if (getTasksForDate(yesterday).length > 0 && !hasAnyDoneOnDate(yesterday)) {
+          showReminder('🌱 صباح هادي يا أنس', 'ارجع النهارده بحجم صغير، خطوة واحدة صغيرة تكفي.');
+        }
+      }
+    }
+    setInterval(checkRemindersLoop, 20000);
+
+    // =========================================================
+    // 7. BACKUP EXPORT / IMPORT
+    // =========================================================
+    document.getElementById('export-backup-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `anas-tasks-backup-${formatDateKey(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('import-backup-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.phases)) {
+            state = parsed;
+            saveState();
+            renderAll();
+            alert('تم استعادة النسخة الاحتياطية بنجاح ✓');
+          } else {
+            alert('الملف غير صالح.');
+          }
+        } catch (err) {
+          alert('حدث خطأ أثناء قراءة الملف.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // =========================================================
+    // 8. DEDICATED AI ASSISTANT (Stateless + Review Before Save)
+    // =========================================================
+    let pendingAiTasks = [];
+
+    const aiSettingsModal = document.getElementById('ai-settings-modal');
+    document.getElementById('open-ai-settings-btn').addEventListener('click', () => {
+      document.getElementById('gemini-key-input').value = state.settings.geminiApiKey || '';
+      document.getElementById('gemini-model-input').value = state.settings.geminiModel || 'gemini-2.5-flash';
+      aiSettingsModal.classList.add('open');
+    });
+
+    document.getElementById('close-ai-settings-btn').addEventListener('click', () => {
+      aiSettingsModal.classList.remove('open');
+    });
+
+    document.getElementById('save-ai-settings-btn').addEventListener('click', () => {
+      state.settings.geminiApiKey = document.getElementById('gemini-key-input').value.trim();
+      state.settings.geminiModel = document.getElementById('gemini-model-input').value.trim() || 'gemini-2.5-flash';
+      saveState();
+      aiSettingsModal.classList.remove('open');
+      appendChatMsg('ai', 'تم حفظ إعدادات النموذج بنجاح ✓');
+    });
+
+    function appendChatMsg(role, text) {
+      const box = document.getElementById('ai-chat-box');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAiReviewCards() {
+      const area = document.getElementById('ai-review-area');
+      if (pendingAiTasks.length === 0) {
+        area.innerHTML = '';
+        return;
+      }
+      area.innerHTML = `
+        <div class="ai-review-card">
+          <div style="font-weight:800; margin-bottom:8px;">📋 مراجعة المهام قبل الإضافة (${pendingAiTasks.length})</div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+            ${pendingAiTasks.map((t, idx) => `
+              <label style="display:flex; align-items:flex-start; gap:8px; background:var(--bg); padding:8px 10px; border-radius:10px; cursor:pointer;">
+                <input type="checkbox" checked data-ai-idx="${idx}" style="width:20px; height:20px; margin-top:2px;" />
+                <div style="font-size:0.86rem;">
+                  <strong>${escapeHtml(t.title)}</strong>
+                  <div style="color:var(--text-muted);">${t.date} • ${formatArabicTime(t.time)} • ${t.duration || 30} د</div>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="confirmAiTasks()">اعتماد وإضافة للتطبيق ✓</button>
+            <button class="btn btn-soft" onclick="pendingAiTasks=[]; renderAiReviewCards();">إلغاء</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmAiTasks() {
+      const checks = document.querySelectorAll('[data-ai-idx]');
+      let addedCount = 0;
+      checks.forEach(ch => {
+        if (ch.checked) {
+          const item = pendingAiTasks[Number(ch.dataset.aiIdx)];
+          state.tasks.push({
+            id: uid(),
+            title: item.title,
+            date: item.date || formatDateKey(new Date()),
+            time: item.time || '18:00',
+            duration: Number(item.duration || 45),
+            recurrence: item.recurrence || 'none',
+            phaseId: item.phaseId || 'p2',
+            note: item.note || '',
+            completed: false,
+            completedDates: [],
+            skippedDates: []
+          });
+          addedCount++;
+        }
+      });
+      pendingAiTasks = [];
+      renderAiReviewCards();
+      saveState();
+      renderAll();
+      appendChatMsg('ai', `تمت إضافة ${addedCount} مهمة لجدولك بنجاح يا أنس ✓`);
+    }
+
+    // Fallback offline Arabic parser (works without API key)
+    function localSmartArabicParser(text) {
+      const lines = text.split(/\n|،/).map(l => l.trim()).filter(Boolean);
+      const months = {
+        'يناير': '01', 'فبراير': '02', 'مارس': '03', 'أبريل': '04', 'ابريل': '04',
+        'مايو': '05', 'يونيو': '06', 'يوليو': '07', 'أغسطس': '08', 'اغسطس': '08',
+        'سبتمبر': '09', 'أكتوبر': '10', 'اكتوبر': '10', 'نوفمبر': '11', 'ديسمبر': '12'
+      };
+      const todayKey = formatDateKey(new Date());
+
+      const extracted = lines.map(line => {
+        let date = todayKey;
+        const dateMatch = line.match(/(\d{1,2})\s+(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر)(?:\s+(\d{4}))?/);
+        if (dateMatch) {
+          const day = String(dateMatch[1]).padStart(2, '0');
+          const mon = months[dateMatch[2]];
+          const year = dateMatch[3] || (mon === '12' ? '2026' : '2027');
+          date = `${year}-${mon}-${day}`;
+        } else if (line.includes('بكرة') || line.includes('غدا') || line.includes('غداً')) {
+          date = addDays(todayKey, 1);
+        }
+
+        let time = '18:00';
+        const timeMatch = line.match(/الساعة\s*(\d{1,2})(?::(\d{2}))?\s*(صباحاً|صباحا|ص|مساءً|مساءا|مساء|عصراً|عصرا|م)?/);
+        if (timeMatch) {
+          let h = Number(timeMatch[1]);
+          const m = timeMatch[2] || '00';
+          const p = timeMatch[3] || '';
+          if ((p.includes('م') || p.includes('عصر') || p.includes('مساء')) && h < 12) h += 12;
+          if ((p.includes('ص')) && h === 12) h = 0;
+          time = `${String(h).padStart(2, '0')}:${m}`;
+        }
+
+        let cleanTitle = line
+          .replace(/^(ضيف|أضف|اضف)\s*/i, '')
+          .replace(/يوم\s+\d{1,2}\s+\S+(?:\s+\d{4})?/, '')
+          .replace(/الساعة\s*\d{1,2}(?::\d{2})?\s*(صباحاً|صباحا|ص|مساءً|مساءا|مساء|عصراً|عصرا|م)?/, '')
+          .trim() || line;
+
+        return {
+          title: cleanTitle,
+          date,
+          time,
+          duration: 45,
+          recurrence: line.includes('يومياً') || line.includes('يومي') ? 'daily' : 'none',
+          phaseId: date >= '2027-01-21' ? 'p3' : (date >= '2026-12-31' ? 'p2' : 'p1'),
+          note: ''
+        };
+      });
+
+      return {
+        reply: `استخرجت ${extracted.length} مهمة من كلامك. راجعها بالأسفل واضغط اعتماد لإضافتها:`,
+        tasks: extracted
+      };
+    }
+
+    async function callDedicatedAiAssistant(userText) {
+      const apiKey = state.settings.geminiApiKey;
+      if (!apiKey) {
+        return localSmartArabicParser(userText);
+      }
+
+      const todayKey = formatDateKey(new Date());
+      const systemPrompt = `أنت المساعد الذكي المخصص لتطبيق مهام أنس (مذاكرة وتطور مهني).
+تاريخ اليوم: ${todayKey}.
+مراحل الخطة المتاحة:
+- p1: المرحلة الأولى (2026-12-22 إلى 2026-12-30)
+- p2: فترة الامتحانات (2026-12-31 إلى 2027-01-20)
+- p3: التطوير المهني (من 2027-01-21 فصاعداً)
+- other: مهام عامة
+
+حول نص المستخدم غير المنظم أو أوامره المباشرة إلى مهام مهيكلة بصيغة JSON فقط بهذا الشكل الدقيق:
+{
+  "reply": "رد عربي قصير وودي لأنس",
+  "tasks": [
+    {
+      "title": "عنوان المهمة",
+      "date": "YYYY-MM-DD",
+      "time": "HH:MM",
+      "duration": 45,
+      "recurrence": "none أو daily أو weekly",
+      "phaseId": "p1 أو p2 أو p3 أو other",
+      "note": ""
+    }
+  ]
+}`;
+
+      const model = state.settings.geminiModel || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userText }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        })
+      });
+
+      if (!res.ok) throw new Error('تعذر الاتصال بنموذج الذكاء الاصطناعي');
+      const data = await res.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(rawText);
+    }
+
+    document.getElementById('ai-send-btn').addEventListener('click', async () => {
+      const input = document.getElementById('ai-prompt-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendChatMsg('user', text);
+      input.value = '';
+      const sendBtn = document.getElementById('ai-send-btn');
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'جاري التحليل...';
+
+      try {
+        const result = await callDedicatedAiAssistant(text);
+        appendChatMsg('ai', result.reply || 'تم تجهيز المهام للمراجعة:');
+        if (Array.isArray(result.tasks) && result.tasks.length > 0) {
+          pendingAiTasks = result.tasks;
+          renderAiReviewCards();
+        }
+      } catch (err) {
+        appendChatMsg('ai', 'حدث خطأ أثناء الاتصال بالنموذج، يمكنك مراجعة مفتاح API من الإعدادات ⚙️.');
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'تحليل وتنظيم المهام ✨';
+      }
+    });
+
+    // =========================================================
+    // 9. BOOTSTRAP
+    // =========================================================
+    renderAll();
+  </script>
+</body>
+</html>
